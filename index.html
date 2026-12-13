@@ -251,6 +251,10 @@ const STATIONS=[
  {id:'maisha',city:'Nairobi',dl:'Maisha',name:'Radio Maisha · Premier League',country:'Kenya',flag:'🇰🇪',lang:'Swahili',url:'https://radiomaisha-atunwadigital.streamguys1.com/radiomaisha',uuid:'9f24cd6a-cf55-4128-a338-04284c2987f2',site:'https://www.standardmedia.co.ke/radiomaisha',feeds:[{espn:'soccer/eng.1'}]},
  {id:'citizen',city:'Nairobi',dl:'Citizen',name:'Radio Citizen',country:'Kenya',flag:'🇰🇪',lang:'Swahili',url:'https://radiocitizen-atunwadigital.streamguys1.com/radiocitizen',uuid:'d9387a6d-6be9-4f5f-91fb-ef33a9675584',site:'https://www.citizen.digital/radio-citizen',feeds:[{espn:'soccer/ken.1'}]},
  {id:'brila',city:'Lagos',dl:'Brila',name:'Sports Radio Brila FM',country:'Nigeria',flag:'🇳🇬',lang:'English / Pidgin',talk:true,url:'https://brilafm-atunwadigital.streamguys1.com/brilafm',site:'https://brila.net',feeds:[]},
+ {id:'kessben',city:'Kumasi',dl:'Kessben',name:'Kessben FM 93.3',country:'Ghana',flag:'🇬🇭',lang:'Twi (Akan)',talk:true,url:'https://kessben933fmkumasi-atunwadigital.streamguys1.com/kessben933fmkumasi',uuid:'08fbbba7-d8c4-48bc-936a-41678375a84c',site:'https://kessbenonline.com',feeds:[],
+  note:'Unverified: a Kumasi general station; whether it carries live Ghana Premier League commentary has not been confirmed'},
+ {id:'amharic',city:'Addis Ababa',dl:'Amharic Sport',name:'Amharic Live Sport',country:'Ethiopia',flag:'🇪🇹',lang:'Amharic',talk:true,url:'https://stream.zeno.fm/bqtruhn4q98uv',uuid:'0af2ed70-732c-4475-b206-6a937bb895ed',site:'https://zeno.fm',feeds:[],
+  note:'Unverified: an internet relay of Amharic football commentary from an unidentified source'},
  {id:'mars',city:'Casablanca',dl:'Mars',name:'Radio Mars',country:'Morocco',flag:'🇲🇦',lang:'Arabic / French',talk:true,url:'https://radiomars.ice.infomaniak.ch/radiomars-128.mp3',uuid:'f437a938-2f30-4109-8f52-cbb599e11b03',site:'https://www.radiomars.ma',feeds:[]},
  {id:'onsport',city:'Cairo',dl:'ON Sport',name:'ON Sport FM 93.7',country:'Egypt',flag:'🇪🇬',lang:'Arabic',talk:true,url:'https://carina.streamerr.co:2020/stream/OnSportFM',uuid:'79282606-a5a9-467b-88dc-7a63fc642f80',site:'https://www.onsportfm.com',feeds:[]},
  {id:'trt1',city:'Ankara',dl:'TRT Radyo 1',name:'TRT Radyo 1 · Süper Lig',country:'Turkey',flag:'🇹🇷',lang:'Turkish',url:'https://rd-trtradyo1.medya.trt.com.tr/master_128.m3u8',uuid:'5e4306b6-eed8-441a-b0fd-7bf61534144b',site:'https://www.trtdinle.com',feeds:[{espn:'soccer/tur.1'}]},
@@ -265,7 +269,7 @@ const STATIONS=[
    'SR' reserves three slots for the live Sveriges Radio stations, which are added from the SR API. */
 const DIAL_ORDER=['rebelde','rcn','diblu','ovacion','adn','monumental','carve','mitre','lared','riva','tupi','nacrj','band','itat','gaucha',
   'ras2','rnag','kerry','tipp','rte1','gaidheal','tsf','ant1','rr','ser','cope','marca','rac1','rmc','npo1','wdr2','rai1','sportiva','cro','SR','SR','SR','yle','ssfm',
-  'rfm','brila','mars','onsport','citizen','maisha',
+  'rfm','kessben','brila','mars','onsport','citizen','maisha','amharic',
   'trt1','radpak','airgold','nhk','abc','fiji1'];
 const dialPos=k=>.015+k*(.97/(DIAL_ORDER.length-1));
 DIAL_ORDER.forEach((id,k)=>{const s=STATIONS.find(x=>x.id===id);if(s)s.pos=dialPos(k);});
@@ -316,6 +320,7 @@ const srSport=t=>{for(const[r,s]of SR_SPORT)if(r.test(t))return s;return /sporte
    and the SR Extra channels all answer 403 outside Sweden, which is why the Swedish stations kept failing; they are left out. */
 const SR_LIVE1={132:'p1',701:'p4sth',210:'p4gavl',207:'p4malm',204:'p4vrml',215:'p4vbtn',203:'p4jkpg',212:'p4gbg',223:'p4dala',216:'p4vnrl',222:'p4ostg',220:'p4hall',201:'p4kalm',
   213:'p4blek',205:'p4gotl',200:'p4jmtl',209:'p4nbtn',206:'p4sju',208:'p4skbg',219:'p4vast',217:'p4vstm',214:'p4kron',211:'p4krist',202:'p4sorm',218:'p4uppl',221:'p4oreb'};
+const SR_HOME=[210,217]; // P4 Gävleborg, P4 Västmanland
 const srURL=id=>`https://live1.sr.se/${SR_LIVE1[id]}-mp3-96`;
 const srTime=s=>{const m=/\d+/.exec(s||'');return m?new Date(+m[0]):null;};
 async function pollSR(){
@@ -381,8 +386,9 @@ function resolve(){
   for(const x of srLive){const k=(x.ep.title||'')+'|'+(x.ep.description||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
   const G=[...groups.values()], srN=G.length;
   G.forEach((grp,i)=>{
-    // a national simulcast plays P4 Stockholm; the other channels in the group are fallbacks if it drops
-    const x=grp.find(g=>g.ch.id===701)||grp[0];
+    // a national simulcast plays P4 Gävleborg (bandy country: Sandviken, Edsbyn, Bollnäs), then P4 Västmanland (Västerås SK);
+    // the other channels in the group are fallbacks if it drops
+    const x=grp.find(g=>g.ch.id===SR_HOME[0])||grp.find(g=>g.ch.id===SR_HOME[1])||grp[0];
     const ch=x.ch, full=srChannels?.[ch.id];const sport=srSport(`${x.ep.title} ${x.ep.description||''}`);
     const many=grp.length>1;
     const st={id:'sr'+(many?'g_'+(x.ep.title||'').replace(/\W/g,'').slice(0,16):ch.id),sr:true,dl:many?'SR':(ch.name||'SR').replace(/^SR /,''),
