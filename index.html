@@ -149,7 +149,7 @@ body{padding:clamp(10px,3vw,40px);padding-bottom:max(24px,env(safe-area-inset-bo
     <div class="sec">Next up</div><div class="items" id="gNext"></div>
   </div>
   <div class="foot">
-    Fixtures: ESPN public scoreboards, TheSportsDB (free tier) and the Sveriges Radio open API. A live light means a fixture this station carries is in progress; national stations often switch between several matches, so it doesn't guarantee commentary on that exact game. Some broadcasters block live sport outside their country; dead stations are skipped for ten minutes. Streams resolved via <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a>. Obscure sports lists stations that regularly carry niche sport; “usually on now” comes from each station’s typical broadcast pattern, not a published schedule. Use your device volume.
+    Fixtures: ESPN public scoreboards, TheSportsDB (free tier) and the Sveriges Radio open API (Swedish sport plays through the regional P4 streams; a broadcast carried on several P4 channels is shown once). A live light means a fixture this station carries is in progress; national stations often switch between several matches, so it doesn't guarantee commentary on that exact game. Some broadcasters block live sport outside their country; dead stations are skipped for ten minutes. Streams resolved via <a href="https://www.radio-browser.info" target="_blank" rel="noopener">radio-browser.info</a>. Obscure sports lists stations that regularly carry niche sport; “usually on now” comes from each station’s typical broadcast pattern, not a published schedule. Use your device volume.
   </div>
 </div>
 <audio id="audio" preload="none" playsinline></audio>
@@ -184,7 +184,7 @@ const STATIONS=[
  {id:'sportiva',city:'Prato',dl:'Sportiva',name:'Radio Sportiva',country:'Italy',flag:'🇮🇹',lang:'Italian',pos:0.415,row:1,talk:true,url:'https://sportiva.inmystream.it/stream/sportiva',uuid:'dd641269-eb06-4b43-8c6e-e4f8882e8cbb',site:'https://www.radiosportiva.com',feeds:[]},
  {id:'cro',city:'Praha',dl:'Praha',name:'ČRo Radiožurnál Sport',country:'Czechia',flag:'🇨🇿',lang:'Czech',pos:0.45,row:0,talk:true,url:'https://rozhlas.stream/sport_aac_128.aac',site:'https://sport.rozhlas.cz',sportW:7,feeds:[{tsdb:{id:4923,dur:165,sport:'Ice hockey',league:'Czech Extraliga'}},{espn:'soccer/cze.1'},...cup(UEFA,CLUBS.cz)]},
  {id:'ssfm',city:'Lefkosia',dl:'Lefkosia',name:'Super Sport FM',country:'Cyprus',flag:'🇨🇾',lang:'Greek',pos:0.485,row:1,talk:true,url:'https://r1.cloudskep.com/radio3/supersportfm/icecast.audio',uuid:'46927910-5bd1-4142-aac9-73e12942e9d3',site:'https://supersportfm.com',feeds:[]},
- /* Sveriges Radio channels are added live from the SR API between .52 and .61 */
+ /* Sveriges Radio stations are added live from the SR API, in the dial slots reserved by DIAL_ORDER */
  {id:'rte1',city:'Dublin',dl:'Dublin',name:'RTÉ Radio 1 · Sport',country:'Ireland',flag:'🇮🇪',lang:'English',pos:0.635,row:1,url:'https://liveaudio.rte.ie/hls-radio/radio1/chunklist.m3u8',uuid:'02dd025e-d691-4310-bd2f-cf16007bdefb',site:'https://www.rte.ie/radio/radio1/',sportW:5,feeds:[{espn:'rugby/270557',teams:['leinster','munster','ulster','connacht']},{espn:'rugby/289234',teams:['ireland']}]},
  {id:'mitre',city:'Buenos Aires',dl:'Mitre',name:'Radio Mitre',country:'Argentina',flag:'🇦🇷',lang:'Spanish',pos:0.67,row:0,url:'https://playerservices.streamtheworld.com/api/livestream-redirect/AM790_56AAC_SC',uuid:'c0cf2d87-993c-4cb6-97ad-f508a3fc5495',site:'https://radiomitre.cienradios.com',feeds:[{espn:'soccer/arg.1'},{espn:'soccer/arg.copa'},...cup(CONMEBOL,CLUBS.ar)]},
  {id:'lared',city:'Buenos Aires',dl:'La Red',name:'La Red AM 910',country:'Argentina',flag:'🇦🇷',lang:'Spanish',pos:0.705,row:1,url:'https://playerservices.streamtheworld.com/api/livestream-redirect/LA_RED_AM910AAC.aac',uuid:'5440e89d-708d-4336-9b42-fa274ed093b1',site:'https://www.lared.am',feeds:[{espn:'soccer/arg.1'},{espn:'soccer/arg.copa'},...cup(CONMEBOL,CLUBS.ar)]},
@@ -229,11 +229,48 @@ const STATIONS=[
    range:['2026-10-04','2026-12-22'],win:[{d:[0,1,2,3,4,5,6],f:'13:00',t:'22:30'}],note:'Plays via a third-party relay; Cuban servers may not answer directly.'}},
  {id:'airgold',city:'New Delhi',dl:'AIR',name:'Akashvani · AIR FM Rainbow Delhi',country:'India',flag:'🇮🇳',lang:'Hindi / English',pos:.9675,
   url:'https://d3r9rhourdc02u.cloudfront.net/assets/radio/airdelhi02/air002_Auto.m3u8',uuid:'2a2132d9-3c72-4c11-a49f-ced18a9e2432',site:'https://newsonair.gov.in',
-  obscure:{sport:'Cricket',cover:'Ball-by-ball cricket commentary in Hindi and English, carried across AIR networks including FM Rainbow, when India play at home or at ICC events',
+  obscure:{sport:'Cricket',tag:'WHEN INDIA PLAY',cover:'Ball-by-ball cricket commentary in Hindi and English, carried across AIR networks including FM Rainbow, when India play at home or at ICC events',
    when:'No fixed pattern; on air when India play',tz:'Asia/Kolkata',win:[]}},
-
+ {id:'radpak',city:'Islamabad',dl:'Radio Pak',name:'Radio Pakistan Islamabad',country:'Pakistan',flag:'🇵🇰',lang:'Urdu / English',
+  url:'https://whmsonic.radio.gov.pk:7003/stream',uuid:'755d2c71-1bdd-45b0-a526-02f0e4754af5',site:'https://radio.gov.pk',
+  obscure:{sport:'Cricket',tag:'WHEN PAKISTAN PLAY',cover:'Radio Pakistan revived live ball-by-ball cricket commentary in 2022, aired on its medium-wave network and online',
+   when:'No fixed pattern; on air for major Pakistan matches',tz:'Asia/Karachi',win:[]}},
+ {id:'rfm',city:'Dakar',dl:'RFM',name:'RFM Sénégal',country:'Senegal',flag:'🇸🇳',lang:'Wolof / French',
+  url:'https://stream.zeno.fm/kuk0syz5puquv',site:'https://rfm.sn',
+  obscure:{sport:'Senegalese wrestling',cover:'Senegal’s most-listened station, with heavy coverage of laamb (wrestling with strikes) around the big Sunday combats at the Arène nationale',
+   when:'Season roughly November–July; major combats on Sunday afternoons, Dakar time',tz:'Africa/Dakar',months:[11,12,1,2,3,4,5,6,7],win:[{d:[0],f:'15:00',t:'19:30'}]}},
+ {id:'gaidheal',city:'Steòrnabhagh',dl:'nan Gàidheal',name:'BBC Radio nan Gàidheal',country:'Scotland',flag:'🏴',lang:'Scottish Gaelic',
+  url:'https://as-hls-ww-live.akamaized.net/pool_01935182/live/ww/bbc_radio_nan_gaidheal/bbc_radio_nan_gaidheal.isml/bbc_radio_nan_gaidheal-audio%3d96000.norewind.m3u8',uuid:'0adc3a6b-eaa6-4982-a4ce-6c2f90e7e507',site:'https://www.bbc.co.uk/sounds/play/live:bbc_radio_nan_gaidheal',
+  obscure:{sport:'Shinty',cover:'Gaelic-language shinty coverage, including live commentary on the Camanachd Cup final',
+   when:'Shinty season March–October; Saturday afternoons',tz:'Europe/London',months:[3,4,5,6,7,8,9,10],win:[{d:[6],f:'13:45',t:'17:30'}]}},
+ {id:'fiji1',city:'Suva',dl:'Fiji One',name:'Radio Fiji One · Na Domoiviti',country:'Fiji',flag:'🇫🇯',lang:'iTaukei (Fijian)',
+  url:'https://icecast1.sere.plus/RFOne',uuid:'dff4f211-c7b0-4915-89fb-3164aad55d5e',site:'https://www.fbcnews.com.fj',
+  obscure:{sport:'Fijian rugby',cover:'Rugby commentary in iTaukei: Skipper Cup games, local sevens tournaments and Fijian Drua matches',
+   when:'Domestic rugby roughly February–October; Saturday afternoons, Fiji time',tz:'Pacific/Fiji',months:[2,3,4,5,6,7,8,9,10],win:[{d:[6],f:'13:00',t:'19:00'}]}},
+ /* ---------- Africa, South America, Turkey: everyday sports radio, with league feeds where ESPN has them ---------- */
+ {id:'maisha',city:'Nairobi',dl:'Maisha',name:'Radio Maisha · Premier League',country:'Kenya',flag:'🇰🇪',lang:'Swahili',url:'https://radiomaisha-atunwadigital.streamguys1.com/radiomaisha',uuid:'9f24cd6a-cf55-4128-a338-04284c2987f2',site:'https://www.standardmedia.co.ke/radiomaisha',feeds:[{espn:'soccer/eng.1'}]},
+ {id:'citizen',city:'Nairobi',dl:'Citizen',name:'Radio Citizen',country:'Kenya',flag:'🇰🇪',lang:'Swahili',url:'https://radiocitizen-atunwadigital.streamguys1.com/radiocitizen',uuid:'d9387a6d-6be9-4f5f-91fb-ef33a9675584',site:'https://www.citizen.digital/radio-citizen',feeds:[{espn:'soccer/ken.1'}]},
+ {id:'brila',city:'Lagos',dl:'Brila',name:'Sports Radio Brila FM',country:'Nigeria',flag:'🇳🇬',lang:'English / Pidgin',talk:true,url:'https://brilafm-atunwadigital.streamguys1.com/brilafm',site:'https://brila.net',feeds:[]},
+ {id:'mars',city:'Casablanca',dl:'Mars',name:'Radio Mars',country:'Morocco',flag:'🇲🇦',lang:'Arabic / French',talk:true,url:'https://radiomars.ice.infomaniak.ch/radiomars-128.mp3',uuid:'f437a938-2f30-4109-8f52-cbb599e11b03',site:'https://www.radiomars.ma',feeds:[]},
+ {id:'onsport',city:'Cairo',dl:'ON Sport',name:'ON Sport FM 93.7',country:'Egypt',flag:'🇪🇬',lang:'Arabic',talk:true,url:'https://carina.streamerr.co:2020/stream/OnSportFM',uuid:'79282606-a5a9-467b-88dc-7a63fc642f80',site:'https://www.onsportfm.com',feeds:[]},
+ {id:'trt1',city:'Ankara',dl:'TRT Radyo 1',name:'TRT Radyo 1 · Süper Lig',country:'Turkey',flag:'🇹🇷',lang:'Turkish',url:'https://rd-trtradyo1.medya.trt.com.tr/master_128.m3u8',uuid:'5e4306b6-eed8-441a-b0fd-7bf61534144b',site:'https://www.trtdinle.com',feeds:[{espn:'soccer/tur.1'}]},
+ {id:'rcn',city:'Bogotá',dl:'Deportes RCN',name:'Deportes RCN',country:'Colombia',flag:'🇨🇴',lang:'Spanish',talk:true,url:'https://mdstrm.com/audio/69a9e92dcc2b7cec9dcad2c3/icecast.audio',uuid:'0a8dba19-af7f-43dd-ad4b-64a7ba0aefec',site:'https://www.deportesrcn.com',feeds:[{espn:'soccer/col.1'}]},
+ {id:'diblu',city:'Guayaquil',dl:'Diblu',name:'Diblu FM 88.9',country:'Ecuador',flag:'🇪🇨',lang:'Spanish',talk:true,url:'https://streamingecuador.net:9002/stream',uuid:'133b89bb-ef9b-4c56-b9d2-3f620b73efa6',site:'https://diblu.ec',feeds:[{espn:'soccer/ecu.1'}]},
+ {id:'ovacion',city:'Lima',dl:'Ovación',name:'Radio Ovación 620',country:'Peru',flag:'🇵🇪',lang:'Spanish',talk:true,url:'https://5c3fb01839654.streamlock.net:1963/ipradioovacion1/liveovacion1radio/playlist.m3u8',uuid:'672121fa-a8fe-42a8-9b92-ae1fb76d0e8c',site:'https://ovacion.pe/radio',feeds:[{espn:'soccer/per.1'}]},
+ {id:'adn',city:'Santiago',dl:'ADN',name:'ADN Radio Chile',country:'Chile',flag:'🇨🇱',lang:'Spanish',url:'https://playerservices.streamtheworld.com/api/livestream-redirect/ADNAAC.aac',uuid:'2b3e3298-f129-440a-853e-0b3876be1d68',site:'https://www.adnradio.cl',feeds:[{espn:'soccer/chi.1'}]},
+ {id:'monumental',city:'Asunción',dl:'Monumental',name:'Monumental 1080 AM',country:'Paraguay',flag:'🇵🇾',lang:'Spanish / Guaraní',talk:true,url:'https://mdstrm.com/audio/62d81ca6a459e4082203c95b/icecast.audio',uuid:'55a28761-fb75-44da-abdd-9026134905a6',site:'https://www.monumental.com.py',feeds:[{espn:'soccer/par.1'}]},
+ {id:'carve',city:'Montevideo',dl:'Carve',name:'Carve Deportiva',country:'Uruguay',flag:'🇺🇾',lang:'Spanish',talk:true,url:'https://streamingcasazorrilla.innovanexo.com:8000/carvedeportiva.mp3',uuid:'5c9715f2-c513-4201-814b-8782eb088838',site:'https://carvedeportiva.uy',feeds:[{espn:'soccer/uru.1'}]},
 ];
-const SPORT_W={'Football':3,'Soccer':3,'Ice hockey':7,'Bandy':10,'Handball':8,'Floorball':9,'Biathlon':9,'Cross-country skiing':9,'Alpine skiing':7,'Aussie rules':8,'Rugby league':6,'Rugby union':5,'Rugby':5,'Sumo':10,'Basketball':4,'Speedway':9,'Harness racing':9,'Athletics':5,'Volleyball':6,'Sports talk':2,'Live sport':8,'Gaelic games':10,'Gaelic football':10,'Hurling':10,'Pesäpallo':10,'Cuban baseball':8,'Cricket':6};
+/* Dial layout, west to east by region: the Americas, Europe, Africa, Asia, Oceania.
+   'SR' reserves three slots for the live Sveriges Radio stations, which are added from the SR API. */
+const DIAL_ORDER=['rebelde','rcn','diblu','ovacion','adn','monumental','carve','mitre','lared','riva','tupi','nacrj','band','itat','gaucha',
+  'ras2','rnag','kerry','tipp','rte1','gaidheal','tsf','ant1','rr','ser','cope','marca','rac1','rmc','npo1','wdr2','rai1','sportiva','cro','SR','SR','SR','yle','ssfm',
+  'rfm','brila','mars','onsport','citizen','maisha',
+  'trt1','radpak','airgold','nhk','abc','fiji1'];
+const dialPos=k=>.015+k*(.97/(DIAL_ORDER.length-1));
+DIAL_ORDER.forEach((id,k)=>{const s=STATIONS.find(x=>x.id===id);if(s)s.pos=dialPos(k);});
+const SR_SPAN=[dialPos(DIAL_ORDER.indexOf('SR')),dialPos(DIAL_ORDER.lastIndexOf('SR'))];
+const SPORT_W={'Football':3,'Soccer':3,'Ice hockey':7,'Bandy':10,'Handball':8,'Floorball':9,'Biathlon':9,'Cross-country skiing':9,'Alpine skiing':7,'Aussie rules':8,'Rugby league':6,'Rugby union':5,'Rugby':5,'Sumo':10,'Basketball':4,'Speedway':9,'Harness racing':9,'Athletics':5,'Volleyball':6,'Sports talk':2,'Live sport':8,'Gaelic games':10,'Gaelic football':10,'Hurling':10,'Pesäpallo':10,'Cuban baseball':8,'Cricket':6,'Senegalese wrestling':10,'Shinty':10,'Fijian rugby':9};
 const ESPN_SPORT={'soccer':'Football','australian-football':'Aussie rules','rugby-league':'Rugby league','rugby':'Rugby union','hockey':'Ice hockey'};
 const LANG_B={English:-4,Spanish:0,Portuguese:0,French:0,German:0,Italian:0};
 function rarity(st,sport){const sw=st.sportW&&!sport?st.sportW:(SPORT_W[sport]??4);const lb=LANG_B[st.lang]??2;return sw+lb;}
@@ -267,21 +304,30 @@ async function pollTSDB(){
   const now=Date.now(), days=[ymd(new Date(now-864e5)),ymd(new Date(now)),ymd(new Date(now+864e5))];
   for(const id of ids){let ev=[];for(const d of days){try{const j=await getJSON(`https://www.thesportsdb.com/api/v1/json/123/eventsday.php?d=${d}&l=${id}`);ev=ev.concat(j.events||[]);}catch(e){} await new Promise(r=>setTimeout(r,1500));}tsdbCache[id]=ev;}
 }
-const SR_RE=/(fotboll|ishockey|hockey|bandy|handboll|innebandy|basket|skidskytte|längdskid|langdskid|alpint|friidrott|speedway|trav|volleyboll|radiosporten|sporten|\bsport|shl|allsvenskan|damallsvenskan|vm-|em-|världscup)/i;
+/* Sveriges Radio. Only programmes that are themselves sport count: the old test matched "sport" anywhere in a description,
+   so every P4 morning show ("news, weather, traffic and sport") turned up in Next up. Radiosporten bulletins are news, not games. */
+const SR_SKIP=/^(Ekot|Nyheter|P4 Extra|P4 Nyheter|Morgon|Förmiddag|Eftermiddag|Vaken|Kvällspasset|Karlavagnen|Klartext|Kulturnytt|Julkalendern|Radiosporten|Barnjuryn|Uutiset)/i;
+const SR_TITLE=/(sportextra|extrasändning|\bmatch|bandy|hockey|\bshl\b|fotboll|allsvenskan|handboll|innebandy|basket|skidskytte|längdskid|langdskid|alpint|friidrott|speedway|\btrav|volleyboll|världscup|\bvm\b|\bem\b|\bsport)/i;
+const SR_DESC=/(direkt från|direktsänd|referat|matchen mellan|livesänd)/i;
+const srIsSport=e=>!!e&&!SR_SKIP.test(e.title||'')&&(SR_TITLE.test(e.title||'')||SR_DESC.test(e.description||''));
 const SR_SPORT=[[/bandy/i,'Bandy'],[/hockey|shl/i,'Ice hockey'],[/innebandy/i,'Floorball'],[/handboll/i,'Handball'],[/skidskytte/i,'Biathlon'],[/längd|langd/i,'Cross-country skiing'],[/alpin/i,'Alpine skiing'],[/fotboll|allsvenskan/i,'Football'],[/speedway/i,'Speedway'],[/trav/i,'Harness racing'],[/basket/i,'Basketball'],[/friidrott/i,'Athletics']];
 const srSport=t=>{for(const[r,s]of SR_SPORT)if(r.test(t))return s;return /sportextra|direktsänd|radiosporten/i.test(t)?'Live sport':'Sports talk';};
-const SR_LIVE1={132:'p1',701:'p4sth',210:'p4gavl',207:'p4malm',204:'p4vrml',215:'p4vbtn',203:'p4jkpg',212:'p4gbg',223:'p4dala',216:'p4vnrl',222:'p4ostg',220:'p4hall',201:'p4kalm'};
+/* live1.sr.se streams for every P4 region (checked Dec 2026). The srapi/topsy URLs, P4 Södertälje (5283), Radiosporten (179)
+   and the SR Extra channels all answer 403 outside Sweden, which is why the Swedish stations kept failing; they are left out. */
+const SR_LIVE1={132:'p1',701:'p4sth',210:'p4gavl',207:'p4malm',204:'p4vrml',215:'p4vbtn',203:'p4jkpg',212:'p4gbg',223:'p4dala',216:'p4vnrl',222:'p4ostg',220:'p4hall',201:'p4kalm',
+  213:'p4blek',205:'p4gotl',200:'p4jmtl',209:'p4nbtn',206:'p4sju',208:'p4skbg',219:'p4vast',217:'p4vstm',214:'p4kron',211:'p4krist',202:'p4sorm',218:'p4uppl',221:'p4oreb'};
+const srURL=id=>`https://live1.sr.se/${SR_LIVE1[id]}-mp3-96`;
 const srTime=s=>{const m=/\d+/.exec(s||'');return m?new Date(+m[0]):null;};
 async function pollSR(){
   try{
     if(!srChannels){const c=await getJSON('https://api.sr.se/api/v2/channels?format=json&pagination=false');srChannels={};(c.channels||[]).forEach(ch=>srChannels[ch.id]=ch);}
     const d=await getJSON('https://api.sr.se/api/v2/scheduledepisodes/rightnow?format=json&pagination=false');
     srLive=[];srNext=[];
-    const txt=e=>e?`${e.title||''} ${e.description||''}`:'';
     (d.channels||[]).forEach(ch=>{
       const cur=ch.currentscheduledepisode, nx=ch.nextscheduledepisode;
-      if(cur&&SR_RE.test(txt(cur))&&!/^Ekot/.test(cur.title||''))srLive.push({ch,ep:cur});
-      if(nx&&SR_RE.test(txt(nx))&&!/^Ekot/.test(nx.title||''))srNext.push({ch,ep:nx});
+      if(!SR_LIVE1[ch.id])return; // no stream that plays outside Sweden
+      if(srIsSport(cur))srLive.push({ch,ep:cur});
+      if(srIsSport(nx))srNext.push({ch,ep:nx});
     });
   }catch(e){}
 }
@@ -334,22 +380,23 @@ function resolve(){
   const groups=new Map();
   for(const x of srLive){const k=(x.ep.title||'')+'|'+(x.ep.description||'');if(!groups.has(k))groups.set(k,[]);groups.get(k).push(x);}
   const G=[...groups.values()], srN=G.length;
-  const PREF=[5283,179,701]; // P4 Digitalt plays abroad in testing; Radiosporten is geo-blocked
   G.forEach((grp,i)=>{
-    const x=grp.find(g=>PREF.includes(g.ch.id)&&g.ch.id===5283)||grp.find(g=>SR_LIVE1[g.ch.id])||grp[0];
+    // a national simulcast plays P4 Stockholm; the other channels in the group are fallbacks if it drops
+    const x=grp.find(g=>g.ch.id===701)||grp[0];
     const ch=x.ch, full=srChannels?.[ch.id];const sport=srSport(`${x.ep.title} ${x.ep.description||''}`);
     const many=grp.length>1;
-    const url=ch.id===5283?'https://www.sverigesradio.se/topsy/direkt/srapi/5283.mp3':SR_LIVE1[ch.id]?`https://live1.sr.se/${SR_LIVE1[ch.id]}-mp3-96`:(full?.liveaudio?.url||`https://www.sverigesradio.se/topsy/direkt/srapi/${ch.id}.mp3`);
-    const st={id:'sr'+(many?'g'+i+'_'+(x.ep.title||'').replace(/\W/g,'').slice(0,12):ch.id),sr:true,dl:many?'SR':(ch.name||'SR').replace(/^SR /,''),
-      city:many?`Sweden · ${grp.length} SR channels`:(ch.name||'Sverige'),name:many?`Sveriges Radio · ${x.ep.title}`:`Sveriges Radio ${ch.name}`,country:'Sweden',flag:'🇸🇪',lang:'Swedish',
-      pos:.52+(srN>1?i*(.09/(srN-1)):.045),url,site:full?.siteurl||'https://sverigesradio.se/sport',feeds:[],geo:'SR may replace live sport outside Sweden',
+    const st={id:'sr'+(many?'g_'+(x.ep.title||'').replace(/\W/g,'').slice(0,16):ch.id),sr:true,dl:many?'SR':(ch.name||'SR').replace(/^SR /,''),
+      city:many?`Sweden · on ${grp.length} P4 channels`:(ch.name||'Sverige'),name:many?`Sveriges Radio · ${x.ep.title}`:`Sveriges Radio ${ch.name}`,country:'Sweden',flag:'🇸🇪',lang:'Swedish',
+      pos:SR_SPAN[0]+(srN>1?i*((SR_SPAN[1]-SR_SPAN[0])/(srN-1)):(SR_SPAN[1]-SR_SPAN[0])/2),url:srURL(ch.id),alts:grp.filter(g=>g!==x).slice(0,3).map(g=>srURL(g.ch.id)),
+      site:full?.siteurl||'https://sverigesradio.se/sport',feeds:[],geo:'SR may replace some live sport outside Sweden',
       channels:grp.map(g=>g.ch.name)};
     STATIONS.push(st);
     const end=srTime(x.ep.endtimeutc);
     liveMap[st.id]={live:true,sport,league:'Sveriges Radio',title:sport==='Live sport'?`${x.ep.title} · live Swedish sport`:x.ep.title,score:'',
-      detail:(many?`on ${grp.length} channels, playing ${ch.name}`:'')+(end?`${many?' · ':''}until ${fmtT(end)}`:''),count:1};
+      detail:(many?`national broadcast on ${grp.length} P4 channels, playing ${ch.name}`:'')+(end?`${many?' · ':''}until ${fmtT(end)}`:''),count:1};
   });
-  srAhead.forEach(x=>{if(x.t>now&&within(x.t,x.sport))upcoming.push({t:x.t,st:{id:'sr'+x.ch.id,name:'Sveriges Radio '+x.ch.name,city:x.ch.name,flag:'🇸🇪',lang:'Swedish'},sport:x.sport,title:x.sport==='Live sport'?'Sportextra · live Swedish sport, fixtures not listed':x.title,league:'Sveriges Radio'});});
+  // Swedish blocks were already merged across channels in pollSRAhead; at most three go into Next up
+  srAhead.filter(x=>x.t>now&&within(x.t,x.sport)).slice(0,3).forEach(x=>upcoming.push({t:x.t,st:{id:'sr_'+x.title,name:x.chs.length>1?`Sveriges Radio (${x.chs.length} P4 channels)`:'Sveriges Radio '+x.chs[0],city:'Sweden',flag:'🇸🇪',lang:'Swedish'},sport:x.sport,title:x.sport==='Live sport'?`${x.title} · Swedish live sport`:x.title,league:'Sveriges Radio'}));
   STATIONS.sort((a,b)=>a.pos-b.pos);
   // one row per fixture in Next up, listing every station carrying it
   const m=new Map();
@@ -420,7 +467,7 @@ function drawGuide(){
     const el=item(lead,'live',esc(x.score||'LIVE'),`${s0.flag} ${esc(x.title)}`,`${esc(x.sport)} · ${esc(names)} · ${esc(langs)}${s0.locked?' · only plays in Japan':''}`,()=>{const i=curSt?grp.findIndex(g=>g.id===curSt.id):-1;pick(grp[(i+1)%grp.length]);});
     if(grp.length>1)el.title='Tap again to switch to: '+grp.map(g=>g.name).join(', ');gl.appendChild(el);}
   obscureList().forEach(s=>{const o=s.obscure,now=usualNow(s),ins=inSeason(s);
-    const tag=now?'USUALLY ON':(o.win.length?(ins?'OFF HOURS':'OFF SEASON'):'WHEN INDIA PLAY');
+    const tag=now?'USUALLY ON':(o.win.length?(ins?'OFF HOURS':'OFF SEASON'):(o.tag||'WHEN IT’S ON'));
     const el=item(s,'obs'+(now?' now':''),tag,`${s.flag} ${esc(o.sport)} · ${esc(s.name)}`,`${esc(o.when)} · ${esc(s.lang)}${isDead(s)?' · no signal':''}`,()=>pick(s));el.title=o.cover;go.appendChild(el);});
   talkList().forEach(s=>gt.appendChild(item(s,'talk',kHz(s),`${s.flag} ${esc(s.name)}`,`${esc(s.city)} · ${esc(s.lang)}${isDead(s)?' · no signal':''}`,()=>pick(s))));
   const up=[...upcoming.filter(u=>u.sport!=='Football').slice(0,8),...upcoming.filter(u=>u.sport==='Football').slice(0,10)].sort((a,b)=>a.t-b.t);
@@ -454,6 +501,7 @@ audio.addEventListener('waiting',()=>{setStatic(.3);setSig(2);});
 audio.addEventListener('error',()=>{if(curSt&&audio.getAttribute('src'))fail(curSt,playToken,false);});
 async function fail(s,tok,retried){
   if(tok!==playToken)return;
+  if(s.alts&&s.alts.length){s.url=s.alts.shift();return playStation(s,retried);}
   if(!retried&&s.uuid){try{const r=await getJSON(`https://de1.api.radio-browser.info/json/stations/byuuid/${s.uuid}`);const u=r?.[0]?.url_resolved;if(u&&u!==s.url&&u.startsWith('https')){s.url=u;return playStation(s,true);}}catch(e){}}
   dead[s.id]=Date.now()+10*6e4;setSig(0);setStatic(.5);setMarquee(`no signal from ${s.name} · blocked, off air or not available here · moving on`);drawGuide();drawBar();
   setTimeout(()=>{if(tok!==playToken)return;if(auto)tick();else{const k=knobList();if(k.length)tuneTo(k[0]);}},2500);
@@ -504,19 +552,22 @@ document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowD
 /* ============================================================ loop */
 let lastTSDB=0;
 let srAhead=[],lastSRAhead=0;
-const SR_SPORT_CH=[179,2383,2384,2385,2386,2387,2388,2389,2390,3268,3269,3703,3704,4842,4868,701,210,207,204,215,203,212,223,216,222,220,201,209,221,217,208,214,218,202,206,211,213,219,200,205];
+const SR_SPORT_CH=Object.keys(SR_LIVE1).map(Number).filter(id=>id!==132);
 async function pollSRAhead(){
   if(!srChannels){try{const c=await getJSON('https://api.sr.se/api/v2/channels?format=json&pagination=false');srChannels={};(c.channels||[]).forEach(ch=>srChannels[ch.id]=ch);}catch(e){}} // full SR schedule for today and tomorrow; keeps the first slot of each run of sport programming
   const day=o=>new Date(Date.now()+o*864e5+36e5).toISOString().slice(0,10);
   const out=[];const q=[];for(const id of SR_SPORT_CH)for(const d of [day(0),day(1)])q.push([id,d]);
   const worker=async()=>{while(q.length){const[id,d]=q.shift();try{const j=await getJSON(`https://api.sr.se/api/v2/scheduledepisodes?channelid=${id}&date=${d}&format=json&pagination=false`);
-    let lastEnd=0,lastTitle='';for(const e of j.schedule||[]){const txt=`${e.title||''} ${e.description||''}`;if(!SR_RE.test(txt)||/^(Ekot|Nyheter|P4 Extra)/.test(e.title||''))continue;
+    let lastEnd=0,lastTitle='';for(const e of j.schedule||[]){const txt=`${e.title||''} ${e.description||''}`;if(!srIsSport(e))continue;
       const t=srTime(e.starttimeutc),en=srTime(e.endtimeutc);if(!t)continue;
       // a new block only if this is a different programme or there's a gap of over 50 minutes since the last sport slot
-      if(e.title!==lastTitle||t-lastEnd>50*6e4)out.push({t,ch:{id,name:id===179?'Radiosporten':(srChannels?.[id]?.name||e.channel?.name||'Extra')},title:e.title,sport:srSport(txt)});
+      if(e.title!==lastTitle||t-lastEnd>50*6e4)out.push({t,ch:{id,name:srChannels?.[id]?.name||e.channel?.name||'P4'},title:e.title,sport:srSport(txt)});
       lastEnd=en||t;lastTitle=e.title;}}catch(err){}}};
   await Promise.all(Array.from({length:6},worker));
-  srAhead=out.filter(x=>x.t);
+  // one row per programme: the same title starting within 45 minutes on several P4 channels is one national broadcast
+  out.sort((a,b)=>a.t-b.t);const merged=[];
+  for(const x of out){const m=merged.find(y=>y.title===x.title&&Math.abs(y.t-x.t)<45*6e4);if(m){if(!m.chs.includes(x.ch.name))m.chs.push(x.ch.name);}else merged.push({t:x.t,title:x.title,sport:x.sport,chs:[x.ch.name]});}
+  srAhead=merged;
 }
 async function refresh(){
   const jobs=[pollESPN(),pollSR()];
